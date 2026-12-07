@@ -101,3 +101,5 @@ jq -Rs '{text: .}' samples/04_missing_fields.txt | \
 ```bash
 pytest
 ```
+
+CI runs `pytest` on every pull request (and on pushes to `main`) via GitHub Actions: see `.github/workflows/tests.yml`.
