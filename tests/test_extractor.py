@@ -162,3 +162,12 @@ def test_parse_date_formats(text, expected):
 )
 def test_eta_label_variants(line, expected):
     assert extract(line)["eta"] == expected
+
+
+@pytest.mark.parametrize("text", ["ETA: 15 Dec 14:00 LT", "ETA: Dec 15 14:00", "ETA: 15/12 14:00"])
+def test_time_is_not_read_as_year(text):
+    assert extract(text)["eta"] is None
+
+
+def test_time_after_full_date_is_ignored():
+    assert extract("ETA: 15 Dec 2026 14:00 LT")["eta"] == "2026-12-15"
