@@ -24,11 +24,11 @@ DATE_PATTERNS = [
     # 2026-12-15, 2026/12/15, 2026.12.15
     ("ymd", re.compile(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b")),
     # 15/12/2026, 15.12.26, 12-15-2026
-    ("dmy_num", re.compile(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b(?!:)")),
+    ("dmy_num", re.compile(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2}(?!:))\b")),
     # 15 Dec 2026, 15th December, 2026, 15-Dec-26
-    ("dmy_name", re.compile(rf"\b(\d{{1,2}}){_ORD}{_SEP}{_MON}{_SEP}(\d{{4}}|\d{{2}})\b(?!:)")),
+    ("dmy_name", re.compile(rf"\b(\d{{1,2}}){_ORD}{_SEP}{_MON}{_SEP}(\d{{4}}|\d{{2}}(?!:))\b")),
     # December 15, 2026, Dec 15th 2026
-    ("mdy_name", re.compile(rf"\b{_MON}{_SEP}(\d{{1,2}}){_ORD}{_SEP}(\d{{4}}|\d{{2}})\b(?!:)")),
+    ("mdy_name", re.compile(rf"\b{_MON}{_SEP}(\d{{1,2}}){_ORD}{_SEP}(\d{{4}}|\d{{2}}(?!:))\b")),
     # 20261215
     ("compact", re.compile(r"\b(\d{4})(\d{2})(\d{2})\b")),
 ]

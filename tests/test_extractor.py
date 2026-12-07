@@ -199,3 +199,11 @@ def test_body_eta_beats_subject_date():
 
 def test_subject_eta_used_when_body_has_none():
     assert extract("Subject: MV Sea Breeze ETA 15 Dec 2026\n\nThanks")["eta"] == "2026-12-15"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["ETA: 15/12/2026: subject to berth", "ETA: 15 Dec 2026: weather permitting", "ETA: Dec 15, 2026: tbc"],
+)
+def test_colon_after_four_digit_year_keeps_date(text):
+    assert extract(text)["eta"] == "2026-12-15"
