@@ -1,0 +1,14 @@
+Subject: Arrival Notice - MV Ever Given
+
+Dear Team,
+
+Please find the shipment details below.
+
+Vessel Name: Ever Given
+Port of Loading: Shanghai, China
+Port of Discharge: Rotterdam, Netherlands
+ETA: 2026-12-15
+Cargo Description: 1,200 TEU general merchandise
+
+Best regards,
+Ops Desk
