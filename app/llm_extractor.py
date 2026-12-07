@@ -67,7 +67,8 @@ def _validate(data: object) -> dict:
     result = {}
     for field in FIELDS:
         value = data.get(field)
-        result[field] = clean_value(value) if isinstance(value, str) else None
+        value = value.strip() if isinstance(value, str) else None
+        result[field] = value if value and clean_value(value) else None  # placeholders (TBA, N/A) -> None
     result["eta"] = _valid_eta(result["eta"])
     return result
 

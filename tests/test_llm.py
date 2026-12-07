@@ -100,7 +100,7 @@ def test_llm_nulls_are_kept_and_completeness_counts_found_fields(fake_gemini):
     assert body["completeness"] == 0.6
 
 
-@pytest.mark.parametrize("bad_eta", ["15 Dec 2026", "2026-02-30", "2026-13-01", "2026-12-15T10:00", "", 20261215])
+@pytest.mark.parametrize("bad_eta", ["15 Dec 2026", "2026-02-30", "2026-13-01", "2026-12-15T10:00", "2026-12-15.", "", 20261215])
 def test_invalid_llm_eta_is_discarded(fake_gemini, bad_eta):
     fake_gemini({**LLM_OK, "eta": bad_eta})
     body = post()
@@ -123,6 +123,12 @@ def test_llm_placeholders_become_null_and_do_not_count(fake_gemini):
     assert body["port_of_discharge"] is None
     assert body["cargo_description"] is None
     assert body["completeness"] == 0.6
+
+
+def test_llm_values_are_kept_as_written(fake_gemini):
+    cargo = "Auto parts.\n300 pallets"
+    fake_gemini({**LLM_OK, "cargo_description": f"  {cargo} "})
+    assert post()["cargo_description"] == cargo
 
 
 def test_no_key_uses_regex_without_creating_client(fake_gemini, monkeypatch):
