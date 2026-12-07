@@ -3,7 +3,7 @@
 import json
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from datetime import date
 from typing import Optional
 
@@ -76,7 +76,12 @@ def _validate(data: object) -> dict:
 def extract_with_llm(text: str) -> dict:
     """Extract fields with Gemini. Raises on any API, timeout or parsing error."""
     # httpx timeouts apply per network operation; this caps the whole call.
-    return _executor.submit(_generate, text).result(timeout=DEADLINE_S)
+    future = _executor.submit(_generate, text)
+    try:
+        return future.result(timeout=DEADLINE_S)
+    except TimeoutError:
+        future.cancel()  # drop the job if it is still queued behind busy workers
+        raise
 
 
 def _generate(text: str) -> dict:

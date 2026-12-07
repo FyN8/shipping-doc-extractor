@@ -1,5 +1,6 @@
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import httpx
@@ -170,6 +171,21 @@ def test_slow_llm_call_hits_overall_deadline_and_falls_back(fake_gemini, monkeyp
         release.set()
     assert body["method"] == "regex"
     assert len(instances) == 1
+
+
+def test_timed_out_job_still_queued_is_cancelled(fake_gemini, monkeypatch):
+    release = threading.Event()
+    executor = ThreadPoolExecutor(max_workers=1)
+    executor.submit(release.wait, 5)  # occupy the only worker
+    instances = fake_gemini(LLM_OK)
+    monkeypatch.setattr(llm_extractor, "_executor", executor)
+    monkeypatch.setattr(llm_extractor, "DEADLINE_S", 0.05)
+    try:
+        assert post()["method"] == "regex"
+    finally:
+        release.set()
+        executor.shutdown(wait=True)
+    assert instances == []
 
 
 @pytest.mark.parametrize("bad_output", ["not json", "[1, 2]", "null"])
