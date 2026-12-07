@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from typing import Optional
 
@@ -13,6 +14,8 @@ from app.extractor import FIELDS, clean_value
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT_MS = 10_000
+DEADLINE_S = TIMEOUT_MS / 1000
+_executor = ThreadPoolExecutor(max_workers=4)
 
 RESPONSE_SCHEMA = types.Schema(
     type=types.Type.OBJECT,
@@ -71,6 +74,11 @@ def _validate(data: object) -> dict:
 
 def extract_with_llm(text: str) -> dict:
     """Extract fields with Gemini. Raises on any API, timeout or parsing error."""
+    # httpx timeouts apply per network operation; this caps the whole call.
+    return _executor.submit(_generate, text).result(timeout=DEADLINE_S)
+
+
+def _generate(text: str) -> dict:
     client = genai.Client(api_key=api_key(), http_options=types.HttpOptions(timeout=TIMEOUT_MS))
     response = client.models.generate_content(
         model=model_name(),

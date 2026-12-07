@@ -1,4 +1,5 @@
 import json
+import threading
 from types import SimpleNamespace
 
 import httpx
@@ -150,6 +151,19 @@ def test_api_failures_fall_back_to_regex(fake_gemini, failure):
     assert body["method"] == "regex"
     assert body["vessel_name"] == "Ever Given"
     assert body["eta"] == "2026-12-15"
+
+
+def test_slow_llm_call_hits_overall_deadline_and_falls_back(fake_gemini, monkeypatch):
+    release = threading.Event()
+    instances = fake_gemini(LLM_OK)
+    monkeypatch.setattr(llm_extractor, "DEADLINE_S", 0.05)
+    monkeypatch.setattr(FakeGenaiClient, "_generate_content", lambda self, **kw: release.wait(5))
+    try:
+        body = post()
+    finally:
+        release.set()
+    assert body["method"] == "regex"
+    assert len(instances) == 1
 
 
 @pytest.mark.parametrize("bad_output", ["not json", "[1, 2]", "null"])
