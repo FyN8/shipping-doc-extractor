@@ -207,3 +207,8 @@ def test_subject_eta_used_when_body_has_none():
 )
 def test_colon_after_four_digit_year_keeps_date(text):
     assert extract(text)["eta"] == "2026-12-15"
+
+
+def test_eta_prose_does_not_hide_later_eta_field():
+    text = "Please find below the updated ETA.\n\nETA: 15 Dec 2026"
+    assert extract(text)["eta"] == "2026-12-15"

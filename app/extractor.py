@@ -112,8 +112,8 @@ def _eta(text: str) -> Optional[str]:
             found = parse_date(rest)
             if found:
                 return found
-            value = rest.strip(" \t:=-\u2013")
-            if value and _clean(value) is None:
+            labelled = re.match(r"[ \t]*[:=\-\u2013][ \t]*(.+)", rest)
+            if labelled and _clean(labelled.group(1)) is None:
                 return None  # explicit placeholder such as "ETA: TBA"
     return None
 
