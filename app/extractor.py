@@ -82,11 +82,8 @@ def _labelled_value(text: str, labels: str) -> Optional[str]:
         rf"^[ \t>*\-\u2022]*(?:{labels})[ \t]*[:=\-\u2013][ \t]*(.+)$",
         re.IGNORECASE | re.MULTILINE,
     )
-    for m in pattern.finditer(text):
-        value = _clean(m.group(1))
-        if value:
-            return value
-    return None
+    m = pattern.search(text)
+    return _clean(m.group(1)) if m else None
 
 
 def _vessel(text: str) -> Optional[str]:
@@ -105,9 +102,13 @@ def _eta(text: str) -> Optional[str]:
     for line in text.splitlines():
         m = re.search(ETA_LABEL, line, re.IGNORECASE)
         if m:
-            found = parse_date(line[m.end():])
+            rest = line[m.end():]
+            found = parse_date(rest)
             if found:
                 return found
+            value = rest.strip(" \t:=-\u2013")
+            if value and _clean(value) is None:
+                return None  # explicit placeholder such as "ETA: TBA"
     return None
 
 

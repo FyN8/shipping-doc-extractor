@@ -183,3 +183,10 @@ def test_time_after_full_date_is_ignored():
 )
 def test_first_date_in_value_wins(text, expected):
     assert extract(text)["eta"] == expected
+
+
+def test_current_placeholder_beats_older_quoted_value():
+    text = "POD: TBA\nETA: TBC\n\n> POD: Rotterdam\n> ETA: 15 Dec 2026"
+    result = extract(text)
+    assert result["port_of_discharge"] is None
+    assert result["eta"] is None
