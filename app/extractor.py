@@ -99,7 +99,13 @@ def _vessel(text: str) -> Optional[str]:
 
 
 def _eta(text: str) -> Optional[str]:
-    for line in text.splitlines():
+    lines = text.splitlines()
+    is_subject = [bool(re.match(r"\s*subject\s*:", line, re.IGNORECASE)) for line in lines]
+    # Body lines first; the subject line is only a fallback.
+    ordered = [l for l, subj in zip(lines, is_subject) if not subj] + [
+        l for l, subj in zip(lines, is_subject) if subj
+    ]
+    for line in ordered:
         m = re.search(ETA_LABEL, line, re.IGNORECASE)
         if m:
             rest = line[m.end():]

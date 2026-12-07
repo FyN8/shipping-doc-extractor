@@ -190,3 +190,12 @@ def test_current_placeholder_beats_older_quoted_value():
     result = extract(text)
     assert result["port_of_discharge"] is None
     assert result["eta"] is None
+
+
+def test_body_eta_beats_subject_date():
+    text = "Subject: ETA update sent 05/12/2026\n\nETA: 15/12/2026"
+    assert extract(text)["eta"] == "2026-12-15"
+
+
+def test_subject_eta_used_when_body_has_none():
+    assert extract("Subject: MV Sea Breeze ETA 15 Dec 2026\n\nThanks")["eta"] == "2026-12-15"
