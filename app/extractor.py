@@ -79,7 +79,7 @@ def _clean(value: str) -> Optional[str]:
 
 def _labelled_value(text: str, labels: str) -> Optional[str]:
     pattern = re.compile(
-        rf"^[ \t>*\-\u2022]*(?:{labels})[ \t]*[:=\-\u2013][ \t]*(.+)$",
+        rf"^[ \t>*\-\u2022]*(?:{labels})[ \t]*[:=\-\u2013][ \t]*(\S.*)$",
         re.IGNORECASE | re.MULTILINE,
     )
     m = pattern.search(text)
@@ -112,7 +112,7 @@ def _eta(text: str) -> Optional[str]:
             found = parse_date(rest)
             if found:
                 return found
-            labelled = re.match(r"[ \t]*[:=\-\u2013][ \t]*(.+)", rest)
+            labelled = re.match(r"[ \t]*[:=\-\u2013][ \t]*(\S.*)", rest)
             if labelled and _clean(labelled.group(1)) is None:
                 return None  # explicit placeholder such as "ETA: TBA"
     return None

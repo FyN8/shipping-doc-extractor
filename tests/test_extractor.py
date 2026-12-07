@@ -212,3 +212,17 @@ def test_colon_after_four_digit_year_keeps_date(text):
 def test_eta_prose_does_not_hide_later_eta_field():
     text = "Please find below the updated ETA.\n\nETA: 15 Dec 2026"
     assert extract(text)["eta"] == "2026-12-15"
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_blank_field_does_not_hide_later_value(newline):
+    text = newline.join(["Vessel:", "ETA:   ", "", "Vessel: Sea Breeze", "ETA: 15 Dec 2026", ""])
+    result = extract(text)
+    assert result["vessel_name"] == "Sea Breeze"
+    assert result["eta"] == "2026-12-15"
+
+
+def test_crlf_values_are_clean():
+    result = extract("POL: Hamburg\r\nPOD: Oslo\r\n")
+    assert result["port_of_loading"] == "Hamburg"
+    assert result["port_of_discharge"] == "Oslo"
