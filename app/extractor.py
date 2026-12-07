@@ -126,6 +126,10 @@ def extract(text: str) -> dict:
         "eta": _eta(text),
         "cargo_description": _labelled_value(text, LABELS["cargo_description"]),
     }
-    found = sum(result[f] is not None for f in FIELDS)
-    result["confidence"] = round(found / len(FIELDS), 2)
+    result["completeness"] = completeness(result)
     return result
+
+
+def completeness(fields: dict) -> float:
+    """Fraction of the extracted fields that have a value."""
+    return round(sum(fields.get(f) is not None for f in FIELDS) / len(FIELDS), 2)
