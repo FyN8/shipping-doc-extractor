@@ -171,3 +171,15 @@ def test_time_is_not_read_as_year(text):
 
 def test_time_after_full_date_is_ignored():
     assert extract("ETA: 15 Dec 2026 14:00 LT")["eta"] == "2026-12-15"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("ETA: 20 Dec 2026 (prev. 2026-12-15)", "2026-12-20"),
+        ("ETA: 2026-12-20 (was 15 Dec 2026)", "2026-12-20"),
+        ("ETA: December 20, 2026, previously 15/12/2026", "2026-12-20"),
+    ],
+)
+def test_first_date_in_value_wins(text, expected):
+    assert extract(text)["eta"] == expected

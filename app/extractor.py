@@ -49,8 +49,9 @@ def _month(name: str) -> Optional[int]:
 
 
 def parse_date(text: str) -> Optional[str]:
-    """Find the first recognisable date in `text` and return it as ISO YYYY-MM-DD."""
-    for kind, pattern in DATE_PATTERNS:
+    """Find the earliest recognisable date in `text` and return it as ISO YYYY-MM-DD."""
+    candidates = []
+    for priority, (kind, pattern) in enumerate(DATE_PATTERNS):
         for m in pattern.finditer(text):
             a, b, c = m.groups()
             if kind in ("ymd", "compact"):
@@ -65,8 +66,8 @@ def parse_date(text: str) -> Optional[str]:
                 month = _month(a)
                 result = _build_date(c, month, int(b)) if month else None
             if result:
-                return result.isoformat()
-    return None
+                candidates.append((m.start(), priority, result))
+    return min(candidates)[2].isoformat() if candidates else None
 
 
 def _clean(value: str) -> Optional[str]:
