@@ -9,7 +9,7 @@ from typing import Optional
 from google import genai
 from google.genai import types
 
-from app.extractor import FIELDS
+from app.extractor import FIELDS, clean_value
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT_MS = 10_000
@@ -64,7 +64,7 @@ def _validate(data: object) -> dict:
     result = {}
     for field in FIELDS:
         value = data.get(field)
-        result[field] = (value.strip() or None) if isinstance(value, str) else None
+        result[field] = clean_value(value) if isinstance(value, str) else None
     result["eta"] = _valid_eta(result["eta"])
     return result
 

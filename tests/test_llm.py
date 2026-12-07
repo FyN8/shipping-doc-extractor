@@ -116,6 +116,14 @@ def test_non_string_and_blank_llm_values_become_null(fake_gemini):
     assert body["port_of_loading"] is None
 
 
+def test_llm_placeholders_become_null_and_do_not_count(fake_gemini):
+    fake_gemini({**LLM_OK, "port_of_discharge": "TBA", "cargo_description": "n/a"})
+    body = post()
+    assert body["port_of_discharge"] is None
+    assert body["cargo_description"] is None
+    assert body["completeness"] == 0.6
+
+
 def test_no_key_uses_regex_without_creating_client(fake_gemini, monkeypatch):
     instances = fake_gemini(LLM_OK)
     monkeypatch.delenv("GEMINI_API_KEY")
