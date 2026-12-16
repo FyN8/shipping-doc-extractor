@@ -70,7 +70,7 @@ def parse_date(text: str) -> Optional[str]:
     return min(candidates)[2].isoformat() if candidates else None
 
 
-def _clean(value: str) -> Optional[str]:
+def clean_value(value: str) -> Optional[str]:
     value = re.sub(r"\s+", " ", value).strip(" \t.;,")
     if not value or value.lower() in {"tba", "tbc", "n/a", "na", "-", "unknown"}:
         return None
@@ -83,18 +83,18 @@ def _labelled_value(text: str, labels: str) -> Optional[str]:
         re.IGNORECASE | re.MULTILINE,
     )
     m = pattern.search(text)
-    return _clean(m.group(1)) if m else None
+    return clean_value(m.group(1)) if m else None
 
 
 def _vessel(text: str) -> Optional[str]:
     value = _labelled_value(text, LABELS["vessel_name"])
     if value is None:
         m = re.search(r"\bM\.?/?V\.?[ \t]+([A-Z][A-Za-z0-9\-]*(?:[ \t]+[A-Z0-9][A-Za-z0-9\-]*)*)", text)
-        value = _clean(m.group(1)) if m else None
+        value = clean_value(m.group(1)) if m else None
     if value:
         value = re.sub(r"^(?:M\.?/?V\.?)\s+", "", value, flags=re.IGNORECASE)
         value = re.split(r"\s*(?:/|\(|\bvoy(?:age)?\b)", value, maxsplit=1, flags=re.IGNORECASE)[0]
-        value = _clean(value)
+        value = clean_value(value)
     return value
 
 
@@ -113,7 +113,7 @@ def _eta(text: str) -> Optional[str]:
             if found:
                 return found
             labelled = re.match(r"[ \t]*[:=\-\u2013][ \t]*(\S.*)", rest)
-            if labelled and _clean(labelled.group(1)) is None:
+            if labelled and clean_value(labelled.group(1)) is None:
                 return None  # explicit placeholder such as "ETA: TBA"
     return None
 
@@ -126,6 +126,10 @@ def extract(text: str) -> dict:
         "eta": _eta(text),
         "cargo_description": _labelled_value(text, LABELS["cargo_description"]),
     }
-    found = sum(result[f] is not None for f in FIELDS)
-    result["confidence"] = round(found / len(FIELDS), 2)
+    result["completeness"] = completeness(result)
     return result
+
+
+def completeness(fields: dict) -> float:
+    """Fraction of the extracted fields that have a value."""
+    return round(sum(fields.get(f) is not None for f in FIELDS) / len(FIELDS), 2)

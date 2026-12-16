@@ -22,7 +22,7 @@ def load(name: str) -> str:
                 "port_of_discharge": "Rotterdam, Netherlands",
                 "eta": "2026-12-15",
                 "cargo_description": "1,200 TEU general merchandise",
-                "confidence": 1.0,
+                "completeness": 1.0,
             },
         ),
         (
@@ -33,7 +33,7 @@ def load(name: str) -> str:
                 "port_of_discharge": "Jebel Ali, UAE",
                 "eta": "2027-01-03",
                 "cargo_description": "Frozen poultry, 40 x 40' reefers",
-                "confidence": 1.0,
+                "completeness": 1.0,
             },
         ),
         (
@@ -44,7 +44,7 @@ def load(name: str) -> str:
                 "port_of_discharge": "Qingdao, China",
                 "eta": "2027-02-21",
                 "cargo_description": "65,000 MT soybeans in bulk",
-                "confidence": 1.0,
+                "completeness": 1.0,
             },
         ),
         (
@@ -55,7 +55,7 @@ def load(name: str) -> str:
                 "port_of_discharge": None,
                 "eta": None,
                 "cargo_description": "Crude oil, 750,000 bbl",
-                "confidence": 0.6,
+                "completeness": 0.6,
             },
         ),
         (
@@ -66,7 +66,7 @@ def load(name: str) -> str:
                 "port_of_discharge": "Long Beach, USA",
                 "eta": "2026-12-28",
                 "cargo_description": "Auto parts, 300 pallets",
-                "confidence": 1.0,
+                "completeness": 1.0,
             },
         ),
     ],
@@ -83,7 +83,7 @@ def test_empty_email_returns_all_none():
         "port_of_discharge": None,
         "eta": None,
         "cargo_description": None,
-        "confidence": 0.0,
+        "completeness": 0.0,
     }
 
 
@@ -94,7 +94,7 @@ def test_only_some_fields_present():
     assert result["port_of_loading"] is None
     assert result["port_of_discharge"] is None
     assert result["cargo_description"] is None
-    assert result["confidence"] == 0.4
+    assert result["completeness"] == 0.4
 
 
 def test_placeholder_values_are_treated_as_missing():
